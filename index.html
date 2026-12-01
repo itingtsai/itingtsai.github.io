@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>I-Ting Tsai — CS PhD @ Cornell | Computer Vision & Generative AI</title>
-  <meta name="description" content="I-Ting Tsai is a CS PhD student at Cornell University working on computer vision and generative AI, with a focus on 3D and video generation." />
+  <meta name="description" content="I-Ting Tsai is a CS PhD student at Cornell University building generative models for 3D and video, studying how video diffusion models can learn 3D structure and camera control." />
   <meta name="author" content="I-Ting Tsai" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="./images/it.svg">
@@ -110,7 +110,7 @@
       border-bottom: 2px solid var(--line);
     }
     .notes .side { padding: 16px 20px; border-right: 1px solid var(--line); }
-    .notes p { margin: 0; padding: 16px 20px; max-width: 72ch; }
+    .notes p { margin: 0; padding: 16px 22px; }
 
     /* ---------- Section strip ---------- */
     .strip {
@@ -191,6 +191,24 @@
     .sched .date { width: 96px; }
     .sched .type { width: calc(var(--col) - 160px); font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 
+    /* ---------- Teaching: logo cell on the shared column line, role on the right ---------- */
+    #teaching { border-top: 1px solid var(--line); }
+    .teach { display: grid; grid-template-columns: var(--col) 1fr; border-bottom: 1px solid var(--line); }
+    .teach:last-child { border-bottom: 0; }
+    .teach .logo {
+      border-right: 1px solid var(--line);
+      display: grid; place-items: center; padding: 24px;
+    }
+    .teach .logo img { width: 112px; height: 112px; object-fit: contain; display: block; }
+    .teach .logo img.wordmark { width: 140px; height: auto; }
+    .teach .text { padding: 18px 22px 20px; }
+    .teach .role { font-size: 18px; font-weight: 500; line-height: 1.35; color: var(--ink); margin: 0 0 4px; }
+    .teach .org { font-size: 14px; color: var(--dim); margin: 0 0 12px; }
+    .teach ul { list-style: none; margin: 0; padding: 0; font-size: 14.5px; }
+    .teach li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 5px 0; border-top: 1px solid var(--hair); }
+    .teach li:first-child { border-top: 0; }
+    .teach li .code { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: var(--accent); padding-top: 2px; white-space: nowrap; }
+
     /* ---------- Footer ---------- */
     footer {
       display: grid; grid-template-columns: 1fr auto auto;
@@ -222,6 +240,12 @@
       .sched .type, .sched .no { display: none; }
       .sched td, .sched th { padding-left: 16px; padding-right: 16px; }
       .sched .date { width: 92px; }
+      .teach { grid-template-columns: 1fr; }
+      .teach .logo { border-right: 0; border-bottom: 1px solid var(--line); padding: 18px; justify-items: start; }
+      .teach .logo img { width: 72px; height: 72px; }
+      .teach .logo img.wordmark { width: 96px; height: auto; }
+      .teach .text { padding: 16px; }
+      .teach li { grid-template-columns: 1fr; gap: 0; }
       footer { grid-template-columns: 1fr; }
       footer > * + * { border-left: 0; border-top: 1px solid var(--line); }
     }
@@ -261,10 +285,12 @@
     <section class="notes">
       <div class="side"></div>
       <p>
-        Hi, I'm a CS PhD student at Cornell University, advised by
-        Prof. <a href="https://www.cs.cornell.edu/~bharathh/">Bharath Hariharan</a>. I work on computer vision and generative AI,
-        with a focus on <strong>3D and video generation</strong>, bridging my
-        background in architecture/design with deep learning.
+        I'm a CS PhD student at Cornell University, advised by
+        Prof. <a href="https://www.cs.cornell.edu/~bharathh/">Bharath Hariharan</a>. I build generative models for
+        <strong>3D and video</strong>. I train video diffusion models to learn 3D structure and
+        camera control without large real datasets, using synthetic data, self-training and
+        preference optimization. With a background in architecture and design, I aim to make
+        these models useful for real design work.
       </p>
     </section>
 
@@ -365,6 +391,35 @@
           </tr>
         </tbody>
       </table>
+    </section>
+
+    <!-- ===== Teaching ===== -->
+    <section id="teaching">
+      <div class="strip"><span>Teaching</span><span class="ref">Cornell · Yale</span></div>
+
+      <div class="teach">
+        <div class="logo"><img src="images/cornell_seal_red.svg" alt="Cornell University" /></div>
+        <div class="text">
+          <h3 class="role">Teaching Assistant</h3>
+          <p class="org">Cornell Bowers College of Computing and Information Science</p>
+          <ul>
+            <li><span class="code">CS 2300</span><span>Intermediate Design and Programming for the Web</span></li>
+            <li><span class="code">CS 1300</span><span>Introductory Design and Programming for the Web</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="teach">
+        <div class="logo"><img class="wordmark" src="images/yale_wordmark.svg" alt="Yale University" /></div>
+        <div class="text">
+          <h3 class="role">Teaching Assistant &amp; Instructional Teaching Fellow</h3>
+          <p class="org">Yale School of Architecture</p>
+          <ul>
+            <li><span class="code">ARCH 2226b</span><span>Design Computation</span></li>
+            <li><span class="code">ARCH 1019</span><span>Visualization &amp; Computation: Scripting &amp; Algorithmic Design</span></li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <footer>
