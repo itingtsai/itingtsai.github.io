@@ -4,8 +4,48 @@
     {
       "name": "site",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8080"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8080"
+      ],
       "port": 8080
+    },
+    {
+      "name": "designorbit-site",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8091",
+        "--directory",
+        "/Users/itingtsai/Desktop/GitHub/designorbit-site"
+      ],
+      "port": 8091
+    },
+    {
+      "name": "designorbit-site-desktop",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8092",
+        "--directory",
+        "/Users/itingtsai/Desktop/designorbit-site"
+      ],
+      "port": 8092
+    },
+    {
+      "name": "designorbit-html",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8093",
+        "--directory",
+        "/Users/itingtsai/Desktop/designorbit-html"
+      ],
+      "port": 8093
     }
   ]
 }

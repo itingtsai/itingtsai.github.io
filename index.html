@@ -1,351 +1,402 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <title>I-Ting Tsai — CS PhD @ Cornell | Computer Vision & Generative AI</title>
-  <meta name="author" content="I-Ting Tsai is a CS PhD student at Cornell University working on computer vision and generative AI, with a focus on 3D and video generation." />
+  <meta name="description" content="I-Ting Tsai is a CS PhD student at Cornell University working on computer vision and generative AI, with a focus on 3D and video generation." />
+  <meta name="author" content="I-Ting Tsai" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="./images/it.svg">
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 
   <style>
+    /* A single drawing sheet: black linework on paper, one weight for
+       structure, one for the sheet border, labels lettered in caps. */
     :root {
-      --ink: #1a1a1a;
-      --muted: #6b7280;
-      --faint: #9ca3af;
-      --accent: #2563eb;
-      --accent-soft: #eff4ff;
-      --line: #e7e9ee;
-      --bg: #ffffff;
-      --card: #ffffff;
-      --radius: 16px;
-      --maxw: 820px;
+      --paper: #ffffff;
+      /* Blue sampled from the edges of the portrait (images/my_photo2.png):
+         left edge averages #155782, right edge #14649A */
+      --accent: #145D8E;
+      --accent-strong: #0E4670;
+      --accent-wash: #EEF4F9;
+      --ink: #141414;
+      --body: #2d2d2d;
+      --dim: #77756f;
+      --line: #141414;
+      --hair: #c9c6bd;
+      --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+      --sans: 'IBM Plex Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+      --cond: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+      /* One shared left column: photo, notes label, thumbnails and the
+         events No./Date/Type columns all end on the same vertical line. */
+      --col: 260px;
     }
 
     * { box-sizing: border-box; }
-
-    html { scroll-behavior: smooth; }
-
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: 16px;
-      line-height: 1.65;
+      background: var(--paper);
+      color: var(--body);
+      font-family: var(--sans);
+      font-size: 15.5px;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
+    a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--accent-strong); text-decoration-thickness: 2px; }
 
-    a { color: var(--accent); text-decoration: none; transition: color .15s ease; }
-    a:hover { color: #1746b8; }
+    .sheet {
+      max-width: 1040px;
+      margin: 32px auto;
+      background: var(--paper);
+    }
 
-    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+    /* Small all-caps field labels, as on a title block */
+    .lbl {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 4px;
+    }
 
-    /* ---------- Header ---------- */
-    header {
-      padding: 64px 0 40px;
+    /* ---------- Title block (header) ---------- */
+    .titleblock {
+      display: grid;
+      grid-template-columns: var(--col) 1fr 1fr;
+      grid-template-rows: 1fr auto;
+      min-height: var(--col); /* keeps the photo square */
+      border-bottom: 1px solid var(--line);
     }
-    .intro {
-      display: flex;
-      gap: 32px;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      padding-left: 23px; /* align avatar with paper thumbnails (card border + padding) */
-    }
-    .avatar {
-      width: 190px;
-      height: 190px;
-      border-radius: 12px;
-      object-fit: cover;
-      box-shadow: 0 10px 30px rgba(0,0,0,.12);
-      flex-shrink: 0;
-    }
-    .intro-text { flex: 1; min-width: 260px; }
-    .name {
-      font-family: 'Lato', Verdana, Helvetica, sans-serif;
-      font-weight: 700;
-      font-size: 40px;
-      line-height: 1.1;
-      margin: 0 0 10px;
-      letter-spacing: -.5px;
-    }
-    .bio { margin: 0 0 14px; color: #2b2f36; }
-    .bio strong { color: var(--ink); }
-    .contact { margin: 0 0 16px; color: var(--muted); font-size: 15px; }
-
-    /* availability pill */
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--accent-soft);
+    .tb-cell { padding: 16px 20px; border-left: 1px solid var(--line); }
+    /* the photo's right edge already draws this line; a second border doubled it */
+    .tb-photo + .tb-name + .tb-cell { border-left: 0; }
+    .tb-contact { grid-column: 2 / span 2; }
+    .tb-photo { grid-row: 1 / span 2; border-left: 0; padding: 0; border-right: 1px solid var(--line); }
+    .tb-photo img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(.15); }
+    /* Colour plan (photo-blue version):
+       - blue type: your name (as the project page's title) and every link;
+       - blue outline circles number each paper, filling solid blue on hover;
+       - pale blue wash: section bars.
+       Linework, titles and body text stay black so the blue stays rare. */
+    .tb-name { grid-column: 2 / span 2; padding: 22px 20px 18px; }
+    .tb-name h1 {
+      /* regular-width Plex Sans: the condensed cut read too tall and narrow */
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: clamp(36px, 5.4vw, 58px);
+      line-height: 1;
+      letter-spacing: .02em;
+      text-transform: uppercase;
       color: var(--accent);
-      font-size: 13.5px;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 16px;
+      margin: 0 0 10px;
     }
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 0 4px rgba(34,197,94,.18);
-    }
+    .tb-name p { margin: 0; font-size: 15px; color: var(--body); }
+    .tb-cell .val { font-size: 14.5px; color: var(--ink); }
+    .icons { display: flex; gap: 16px; align-items: center; padding-top: 2px; }
+    .icons a { color: var(--accent); display: inline-flex; transition: opacity .15s ease; }
+    .icons a:hover { opacity: .65; }
+    .icons svg { width: 22px; height: 22px; display: block; }
 
-    .socials { display: flex; align-items: center; gap: 14px; }
-    .socials .label { color: var(--faint); font-size: 14px; margin-right: 2px; }
-    .socials a {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 38px; height: 38px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    /* ---------- Notes (bio) ---------- */
+    .notes {
+      display: grid;
+      grid-template-columns: var(--col) 1fr;
+      border-bottom: 2px solid var(--line);
     }
-    .socials a:hover { transform: translateY(-2px); border-color: #c7ccd6; box-shadow: 0 6px 14px rgba(0,0,0,.07); }
-    .socials img { width: 18px; height: 18px; object-fit: contain; }
+    .notes .side { padding: 16px 20px; border-right: 1px solid var(--line); }
+    .notes p { margin: 0; padding: 16px 20px; max-width: 72ch; }
 
-    /* ---------- Sections ---------- */
-    section { padding: 8px 0 16px; }
-    .pubs-end { padding-bottom: 40px; } /* match intro→rule gap (48px) before Events line */
-    .section-title {
-      font-family: 'Lato', Verdana, Helvetica, sans-serif;
-      font-weight: 700;
-      font-size: 26px;
-      margin: 32px 0 8px 23px; /* align with avatar / paper thumbnail column */
-      letter-spacing: -.3px;
+    /* ---------- Section strip ---------- */
+    .strip {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 9px 20px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--cond); font-weight: 600;
+      font-size: 15px; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--accent-strong); background: var(--accent-wash);
     }
-    .rule { height: 1px; background: var(--line); border: 0; margin: 8px 0 4px; }
+    .strip .ref { font-family: var(--mono); font-weight: 400; font-size: 11px; letter-spacing: .1em; color: var(--accent); }
 
-    /* ---------- Paper cards ---------- */
-    .paper {
-      display: flex;
-      align-items: flex-start;
-      gap: 22px;
-      padding: 22px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--card);
-      margin-top: 18px;
-      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    /* ---------- Drawings (papers) ---------- */
+    .dwg {
+      display: grid;
+      grid-template-columns: var(--col) 1fr;
+      border-bottom: 1px solid var(--line);
     }
-    .paper:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 14px 34px rgba(20,30,60,.10);
-      border-color: #d7dbe4;
-    }
-    .thumb-wrap {
-      width: 190px;
-      flex-shrink: 0;
+    .dwg .view {
       position: relative;
-      border-radius: 12px;
+      border-right: 1px solid var(--line);
+      background: #fff;
       overflow: hidden;
-      aspect-ratio: 1 / 1;
-      background: #f3f4f6;
     }
-    .thumb-wrap img, .thumb-wrap video {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%;
-      object-fit: cover;
+    /* Square image pinned to the top of a cell that stretches with the text */
+    .dwg .view { min-height: var(--col); background: var(--paper); }
+    .dwg .view img, .dwg .view video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .dwg .view img, .dwg .view video {
+      position: absolute; top: 0; left: 0; height: auto; aspect-ratio: 1 / 1;
     }
-    .thumb-wrap video { opacity: 0; transition: opacity .25s ease; }
-    .paper:hover .thumb-wrap video { opacity: 1; }
+    .dwg:not(.featured) .view video { visibility: hidden; }
+    .dwg:not(.featured) .view video.playing { visibility: visible; }
+    /* DesignOrbit's wide video sits whole inside the same square; its poster shows until hover */
+    .dwg.featured .view video { visibility: visible; object-fit: contain; }
 
-    .paper-body { flex: 1; min-width: 0; }
-    .paper-title { font-weight: 700; font-size: 17px; margin: 0 0 4px; }
-    .authors { color: #2b2f36; margin: 0 0 4px; font-size: 15px; }
-    .authors .me { font-weight: 700; color: var(--ink); }
-    .venue { color: var(--muted); font-style: italic; font-size: 14.5px; margin: 0 0 12px; }
+    .dwg .text { padding: 18px 22px 20px; display: flex; flex-direction: column; min-width: 0; }
 
-    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .links a {
-      font-size: 13px; font-weight: 700;
-      padding: 4px 11px;
-      border-radius: 8px;
-      background: #f4f6fa;
-      color: #374151;
+    /* Drawing title tag: numbered circle, title over a rule, venue under it */
+    .tag { display: grid; grid-template-columns: 38px 1fr; align-items: center; column-gap: 10px; margin-bottom: 16px; }
+    .tag .no {
+      grid-row: 1 / span 2;
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      display: grid; place-items: center;
+      font-family: var(--mono); font-size: 13px; color: var(--accent); background: transparent;
       transition: background .15s ease, color .15s ease;
     }
-    .links a:hover { background: var(--accent); color: #fff; }
+    .dwg:hover .tag .no { background: var(--accent); color: #fff; }
+    .tag .t {
+      font-family: var(--cond); font-weight: 600; font-size: 14px;
+      letter-spacing: .12em; text-transform: uppercase; color: var(--ink);
+      border-bottom: 1px solid var(--line); padding-bottom: 3px;
+    }
+    .tag .s { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); padding-top: 3px; }
 
-    details.tldr { margin-top: 6px; }
-    details.tldr summary {
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--accent);
-      letter-spacing: .3px;
-      width: fit-content;
-    }
-    details.tldr p {
-      margin: 8px 0 0;
-      font-size: 14.5px;
-      color: #2b2f36;
-      background: var(--accent-soft);
-      padding: 12px 14px;
-      border-radius: 10px;
-    }
+    .title { font-size: 18px; font-weight: 500; line-height: 1.35; color: var(--ink); margin: 0 0 6px; }
+    .authors { font-size: 14px; color: var(--dim); margin: 0 0 12px; }
+    .authors .me { color: var(--ink); font-weight: 500; }
+    .tldr { margin: 0 0 16px; font-size: 14.5px; }
 
-    /* ---------- Events timeline ---------- */
-    .events { margin: 18px 0 0 9px; display: grid; gap: 2px; } /* +9 offset + row's 14px padding = 47px column */
-    .event {
-      display: grid;
-      grid-template-columns: 196px 1fr; /* date column width so tags align with paper text (259px) */
-      gap: 16px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      transition: background .15s ease;
+    .links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+    .links a::after { content: " ↗"; }
+    .links a[href$=".txt"]::after { content: ""; }
+
+    /* ---------- Revision schedule (events) ---------- */
+    table.sched { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 14.5px; }
+    .sched th {
+      text-align: left; font-family: var(--mono); font-weight: 400;
+      font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim);
+      padding: 8px 20px; border-bottom: 1px solid var(--line);
     }
-    .event:hover { background: #f7f8fb; }
-    .event .when {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-      color: var(--faint);
-      padding-top: 1px;
-    }
-    .event .tag {
-      display: inline-block;
-      font-size: 11.5px; font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 1px 8px; border-radius: 6px;
-      margin-right: 6px;
-    }
+    .sched td { padding: 10px 20px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+    .sched tr:last-child td { border-bottom: 0; }
+    /* lines sit inside the right edge of each cell, like every other column line */
+    .sched th:not(:last-child), .sched td:not(:last-child) { border-right: 1px solid var(--line); }
+    .sched .no, .sched .date { font-family: var(--mono); font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+    .sched .no { width: 64px; }
+    .sched .date { width: 96px; }
+    .sched .type { width: calc(var(--col) - 160px); font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 
     /* ---------- Footer ---------- */
-    footer { text-align: center; padding: 48px 0 40px; }
-    footer p { font-size: 12.5px; color: var(--faint); margin: 0; }
+    footer {
+      display: grid; grid-template-columns: 1fr auto auto;
+      border-top: 2px solid var(--line);
+      font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim);
+    }
+    footer > * { padding: 10px 20px; }
+    footer > * + * { border-left: 1px solid var(--line); }
 
-    /* ---------- Responsive ---------- */
-    @media (max-width: 620px) {
-      .intro { flex-direction: column; text-align: center; align-items: center; }
-      .avatar { margin-top: 0; }
-      .socials { justify-content: center; }
-      .name { font-size: 34px; }
-      .paper { flex-direction: column; }
-      .thumb-wrap { width: 100%; aspect-ratio: 16 / 10; }
-      .event { grid-template-columns: 1fr; gap: 2px; }
+    /* ---------- Small screens: cells stack ---------- */
+    @media (max-width: 760px) {
+      .sheet { margin: 16px; }
+      .titleblock { grid-template-columns: 112px 1fr; }
+      .titleblock { min-height: 0; grid-template-rows: auto; }
+      .tb-photo { grid-row: 1; border-right: 0; }
+      .tb-name { grid-column: 2; padding: 14px 16px; }
+      .tb-name p { font-size: 13.5px; }
+      .tb-cell { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); padding: 12px 16px; }
+      .tb-name { border-top: 0; border-left: 1px solid var(--line); }
+      .notes { grid-template-columns: 1fr; }
+      .notes .side { display: none; }
+      .notes p { padding: 14px 16px; }
+      .strip { padding: 9px 16px; }
+      .dwg, .dwg.featured { grid-template-columns: 1fr; }
+      .dwg .view { border-right: 0; border-bottom: 1px solid var(--line); }
+      .dwg .view { min-height: 0; aspect-ratio: 16 / 10; }
+      .dwg .view img, .dwg .view video { height: 100%; aspect-ratio: auto; }
+      .dwg .text { padding: 16px; }
+      .sched .type, .sched .no { display: none; }
+      .sched td, .sched th { padding-left: 16px; padding-right: 16px; }
+      .sched .date { width: 92px; }
+      footer { grid-template-columns: 1fr; }
+      footer > * + * { border-left: 0; border-top: 1px solid var(--line); }
     }
   </style>
 </head>
 
 <body>
-  <div class="wrap">
+  <div class="sheet">
 
-    <!-- ===== Header ===== -->
-    <header>
-      <div class="intro">
-        <img class="avatar" src="images/my_photo2.png" alt="I-Ting Tsai" />
-        <div class="intro-text">
-          <h1 class="name">I-Ting Tsai</h1>
-          <p class="bio">
-            Hi, I'm a 4th-year CS PhD student at Cornell University, advised by
-            Prof. <a href="https://www.cs.cornell.edu/~bharathh/">Bharath Hariharan</a>.
-            I work on computer vision and generative AI, with a focus on
-            <strong>3D and video generation</strong> — bridging my background in
-            architecture/design with deep learning.
-          </p>
-          <p class="contact">Contact: <a href="mailto:itingtsai@cs.cornell.edu">itingtsai@cs.cornell.edu</a></p>
-          <div class="socials">
-            <a href="https://linkedin.com/in/i-ting-tsai-561630254" title="LinkedIn"><img src="images/linkedin.png" alt="LinkedIn" /></a>
-            <a href="https://github.com/itingtsai/" title="GitHub"><img src="images/github_icon.png" alt="GitHub" /></a>
-            <a href="https://scholar.google.com/citations?user=iGL84NQAAAAJ" title="Google Scholar"><img src="images/google-scholar.png" alt="Google Scholar" /></a>
-          </div>
-        </div>
+    <!-- ===== Title block ===== -->
+    <header class="titleblock">
+      <div class="tb-photo"><img src="images/my_photo2.png" alt="Portrait of I-Ting Tsai" /></div>
+      <div class="tb-name">
+        <h1>I-Ting Tsai</h1>
+        <p>CS PhD student, Cornell University</p>
+      </div>
+      <div class="tb-cell tb-contact">
+        <span class="lbl">Contact</span>
+        <span class="icons">
+          <a href="mailto:itingtsai@cs.cornell.edu" title="Email" aria-label="Email">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>
+          </a>
+          <a href="https://scholar.google.com/citations?user=iGL84NQAAAAJ" title="Google Scholar" aria-label="Google Scholar">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5 1 9.6l4 2.6V18c0 2 3.1 3.5 7 3.5s7-1.5 7-3.5v-5.8l2-1.3V17h2V9.6L12 2.5zm5 15.4c-.3.6-2.2 1.6-5 1.6s-4.7-1-5-1.6v-4.4l5 3.3 5-3.3v4.4zm-5-3.5L4.7 9.6 12 4.9l7.3 4.7L12 14.4z"/></svg>
+          </a>
+          <a href="https://github.com/itingtsai/" title="GitHub" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+          </a>
+          <a href="https://linkedin.com/in/i-ting-tsai-561630254" title="LinkedIn" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+          </a>
+        </span>
       </div>
     </header>
 
-    <hr class="rule" />
+    <!-- ===== Notes ===== -->
+    <section class="notes">
+      <div class="side"></div>
+      <p>
+        Hi, I'm a CS PhD student at Cornell University, advised by
+        Prof. <a href="https://www.cs.cornell.edu/~bharathh/">Bharath Hariharan</a>. I work on computer vision and generative AI,
+        with a focus on <strong>3D and video generation</strong>, bridging my
+        background in architecture/design with deep learning.
+      </p>
+    </section>
 
     <!-- ===== Research ===== -->
-    <section>
-      <h2 class="section-title">Research</h2>
+    <section id="research">
+      <div class="strip"><span>Research</span><span class="ref">01 – 02</span></div>
 
-      <article class="paper">
-        <div class="thumb-wrap">
+      <article class="dwg featured">
+        <div class="view">
+          <video muted loop playsinline preload="metadata" poster="images/designorbit_teaser.jpg">
+            <source src="images/designorbit_teaser.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="text">
+          <div class="tag"><span class="no">01</span><span class="t">DesignOrbit</span><span class="s">arXiv · 2026</span></div>
+          <h2 class="title">DesignOrbit: Exploring the Unseen Sides of a Design in Context from a Single Image</h2>
+          <p class="authors"><span class="me">I-Ting Tsai</span>, Abe Davis, Bharath Hariharan</p>
+          <p class="tldr">We train DesignOrbit to turn a single design image into a 360° orbit video of the building in its intended environment, revealing unseen sides with consistent geometry. It completes full orbits over 3× as often as the strongest baseline, and real architects preferred it in over 90% of comparisons.</p>
+          <div class="links">
+            <a href="https://arxiv.org/abs/2611.41904">arXiv</a>
+            <a href="https://itingtsai.github.io/DesignOrbit/">Project Page</a>
+            <a href="data/Tsai2026DesignOrbit.txt">BibTeX</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="dwg">
+        <div class="view">
           <img src="images/seed_2048755225.png" alt="3D Synthesis for Architectural Design" />
-          <video muted autoplay loop playsinline>
+          <video muted loop playsinline preload="none">
             <source src="images/video_16.mp4" type="video/mp4" />
           </video>
         </div>
-        <div class="paper-body">
-          <h3 class="paper-title">3D Synthesis for Architectural Design</h3>
+        <div class="text">
+          <div class="tag"><span class="no">02</span><span class="t">3D Synthesis</span><span class="s">WACV · 2025 · Application Track</span></div>
+          <h2 class="title">3D Synthesis for Architectural Design</h2>
           <p class="authors"><span class="me">I-Ting Tsai</span>, Bharath Hariharan</p>
-          <p class="venue">WACV, 2025 (Application Track)</p>
+          <p class="tldr">We build the first training-free 3D synthesis pipeline for architectural design — generating geometry, texture, and detail separately to produce diverse, clean, easily-editable buildings, preferred 95% of the time for diversity and 84% for realism over the strongest baseline.</p>
           <div class="links">
             <a href="https://openaccess.thecvf.com/content/WACV2025/papers/Tsai_3D_Synthesis_for_Architectural_Design_WACV_2025_paper.pdf">Paper</a>
             <a href="https://openaccess.thecvf.com/content/WACV2025/supplemental/Tsai_3D_Synthesis_for_WACV_2025_supplemental.pdf">Supp</a>
             <a href="https://itingtsai.github.io/SynArch/">Project Page</a>
             <a href="data/Tsai20253D.txt">BibTeX</a>
           </div>
-          <details class="tldr" open>
-            <summary>TL;DR</summary>
-            <p>We build the first training-free 3D synthesis pipeline for architectural design — generating geometry, texture, and detail separately to produce diverse, clean, easily-editable buildings, preferred 95% of the time for diversity and 84% for realism over the strongest baseline.</p>
-          </details>
         </div>
       </article>
     </section>
 
-    <!-- ===== Short Papers ===== -->
-    <section class="pubs-end">
-      <h2 class="section-title">Short Papers</h2>
+    <!-- ===== Short papers ===== -->
+    <section>
+      <div class="strip"><span>Short Papers</span><span class="ref">03</span></div>
 
-      <article class="paper">
-        <div class="thumb-wrap">
+      <article class="dwg">
+        <div class="view">
           <img src="images/BaseballFigure.png" alt="Million Eyes on the Robot Ump" />
-          <video muted autoplay loop playsinline>
+          <video muted loop playsinline preload="none">
             <source src="images/Baseball_Dynamic_Video.mp4" type="video/mp4" />
           </video>
         </div>
-        <div class="paper-body">
-          <h3 class="paper-title">Million Eyes on the "Robot Ump": The Case for Studying Sports in HRI Through Baseball</h3>
-          <p class="authors">Waki Kamino, Andrea Wang, Dhruv Agarwal, Sil Hamilton, Eun Jeong Kang, Jieun Kim, Keigo Kusumegi, Pegah Moradi, Daniel Mwesigwa, Yan Tao, <span class="me">I-Ting Tsai</span>, Ethan Yang, Shengqi Zhu, Shu-Jung Han, Chi-Jung Lee, Michael Joseph Sack, Tianhong Catherine Yu, Weslie Khoo, Andy Elliot Ricci, Yoyo Tsung-Yu Hou, Boyoung Kim, Dr. Selma Sabanovic, David Crandall, Karen Levy, Malte F Jung</p>
-          <p class="venue">HRI, 2025</p>
+        <div class="text">
+          <div class="tag"><span class="no">03</span><span class="t">Robot Umps</span><span class="s">HRI · 2025 · Late-breaking Report</span></div>
+          <h2 class="title">Million Eyes on the "Robot Ump": The Case for Studying Sports in HRI Through Baseball</h2>
+          <p class="authors">
+            Waki Kamino, Andrea Wang, Dhruv Agarwal, Sil Hamilton, Eun Jeong Kang, Jieun Kim, Keigo Kusumegi, Pegah Moradi, Daniel Mwesigwa, Yan Tao, <span class="me">I-Ting Tsai</span>, Ethan Yang, Shengqi Zhu, Shu-Jung Han, Chi-Jung Lee, Michael Joseph Sack, Tianhong Catherine Yu, Weslie Khoo, Andy Elliot Ricci, Yoyo Tsung-Yu Hou, Boyoung Kim, Dr. Selma Sabanovic, David Crandall, Karen Levy, Malte F Jung
+          </p>
+          <p class="tldr">A position paper making the case for sports as a real-world testbed for human-robot interaction, using MLB's vision-based "robot umpire" to surface emerging questions in power dynamics, labor, and the technical challenges of large-scale computer vision deployment.</p>
           <div class="links">
             <a href="https://dl.acm.org/doi/10.5555/3721488.3721684">Late-breaking Report</a>
             <a href="data/Robot_Umps_2025_HRI.txt">BibTeX</a>
           </div>
-          <details class="tldr" open>
-            <summary>TL;DR</summary>
-            <p>A position paper making the case for sports as a real-world testbed for human-robot interaction, using MLB's vision-based "robot umpire" to surface emerging questions in power dynamics, labor, and the technical challenges of large-scale computer vision deployment.</p>
-          </details>
         </div>
       </article>
     </section>
 
-    <hr class="rule" />
-
-    <!-- ===== Events ===== -->
-    <section>
-      <h2 class="section-title">Events</h2>
-      <div class="events">
-        <div class="event">
-          <span class="when">2026 Jun</span>
-          <span><span class="tag">Workshop</span> <a href="https://syndata4cv.github.io/">Synthetic Data for Computer Vision</a> @ <em>CVPR 2026</em></span>
-        </div>
-        <div class="event">
-          <span class="when">2026 Apr</span>
-          <span><span class="tag">Poster</span> <a href="https://cs.nyu.edu/~fouhey/NYCVision2026/">NYC Computer Vision Day 2026</a></span>
-        </div>
-        <div class="event">
-          <span class="when">2025 Feb</span>
-          <span><span class="tag">Poster</span> <a href="https://cs.nyu.edu/~fouhey/NYCVision2025/">NYC Computer Vision Day 2025</a></span>
-        </div>
-        <div class="event">
-          <span class="when">2024 Apr</span>
-          <span><span class="tag">Poster</span> <a href="https://cs.nyu.edu/~fouhey/NYCVision2024/">NYC Computer Vision Day 2024</a></span>
-        </div>
-      </div>
+    <!-- ===== Events, as a revision schedule ===== -->
+    <section id="events">
+      <div class="strip"><span>Events</span><span class="ref">Schedule</span></div>
+      <table class="sched">
+        <thead>
+          <tr><th class="no">No.</th><th class="date">Date</th><th class="type">Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="no">E4</td><td class="date">2026.06</td><td class="type">Workshop</td>
+            <td><a href="https://openreview.net/attachment?id=Odx877v8rD&amp;name=pdf">OrbitArch</a> at <a href="https://syndata4cv.github.io/">Synthetic Data for Computer Vision</a> @ CVPR 2026</td>
+          </tr>
+          <tr>
+            <td class="no">E3</td><td class="date">2026.04</td><td class="type">Poster</td>
+            <td><a href="https://cs.nyu.edu/~fouhey/NYCVision2026/">NYC Computer Vision Day 2026</a></td>
+          </tr>
+          <tr>
+            <td class="no">E2</td><td class="date">2025.02</td><td class="type">Poster</td>
+            <td><a href="https://cs.nyu.edu/~fouhey/NYCVision2025/">NYC Computer Vision Day 2025</a></td>
+          </tr>
+          <tr>
+            <td class="no">E1</td><td class="date">2024.04</td><td class="type">Poster</td>
+            <td><a href="https://cs.nyu.edu/~fouhey/NYCVision2024/">NYC Computer Vision Day 2024</a></td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
-    <!-- ===== Footer ===== -->
     <footer>
-      <p>© 2026 I-Ting Tsai</p>
+      <span>© 2026 I-Ting Tsai</span>
+      <span>Cornell University</span>
+      <span>Ithaca, NY</span>
     </footer>
-
   </div>
+
+  <script>
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var canHover = window.matchMedia('(hover: hover)').matches;
+      var io = 'IntersectionObserver' in window;
+
+      // Every paper's video: hover to play on desktop, play in view on touch screens.
+      // On leaving, rewind so the still frame shows again.
+      document.querySelectorAll('.dwg').forEach(function (row) {
+        var v = row.querySelector('video');
+        if (!v) return;
+        var start = function () { v.classList.add('playing'); v.play().catch(function () {}); };
+        var stop = function () { v.pause(); v.currentTime = 0; v.classList.remove('playing'); };
+        if (canHover) {
+          row.addEventListener('mouseenter', start);
+          row.addEventListener('mouseleave', stop);
+        } else if (io) {
+          new IntersectionObserver(function (es) {
+            es.forEach(function (e) { e.isIntersecting ? start() : stop(); });
+          }, { threshold: 0.5 }).observe(v);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
